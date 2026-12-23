@@ -1,0 +1,7 @@
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: feishu-oidc
+  labels:
+    app.kubernetes.io/name: feishu-oidc
+    app.kubernetes.io/part-of: sso

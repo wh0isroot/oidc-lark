@@ -1,0 +1,66 @@
+name: CI
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+    inputs:
+      publish_image:
+        description: Publish the Go server image to GHCR
+        required: false
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-go@v7
+        with:
+          go-version-file: go.mod
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: worker/package-lock.json
+      - run: go vet ./... && go test -race ./...
+      - name: Check shared protocol, Worker types and login flows
+        working-directory: worker
+        run: |
+          npm ci
+          npm run generate
+          git diff --exit-code -- src/protocol.json
+          npm test
+          npm run deploy -- --dry-run
+      - name: Check deployment image identity
+        run: |
+          source deploy/scripts/lib.sh
+          render_deployment "$IMAGE_REPO:check" deploy/20-deployment.yaml | grep -F "image: $IMAGE_REPO:check"
+
+  image:
+    needs: test
+    if: github.event_name == 'workflow_dispatch' && inputs.publish_image && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - name: Build and publish Go server
+        env:
+          GHCR_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          source deploy/scripts/lib.sh
+          image="$(default_image "$PWD")"
+          echo "$GHCR_TOKEN" | docker login ghcr.io -u "$GITHUB_ACTOR" --password-stdin
+          docker build --label "org.opencontainers.image.source=$GITHUB_SERVER_URL/$GITHUB_REPOSITORY" -t "$image" -t "$IMAGE_REPO:main" .
+          docker push "$image"
+          docker push "$IMAGE_REPO:main"

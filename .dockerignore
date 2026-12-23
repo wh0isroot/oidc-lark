@@ -1,0 +1,16 @@
+.git
+.gitea
+.gitignore
+.omo
+data
+bin
+dist
+configs/config.yaml
+docker-compose.yml
+Makefile
+*.md
+docs
+deploy
+
+worker
+.github

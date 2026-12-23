@@ -1,0 +1,91 @@
+{
+  "alg": "RS256",
+  "checkCookie": "__Host-check-",
+  "checkId": "oidc-lark-check",
+  "codeBytes": 32,
+  "cookiePrefix": "__Host-oidc-",
+  "discovery": {
+    "claims_supported": [
+      "sub",
+      "name",
+      "preferred_username",
+      "email",
+      "email_verified",
+      "picture",
+      "phone_number",
+      "iss",
+      "aud",
+      "exp",
+      "iat",
+      "nonce"
+    ],
+    "grant_types_supported": [
+      "authorization_code",
+      "implicit"
+    ],
+    "id_token_signing_alg_values_supported": [
+      "RS256"
+    ],
+    "response_modes_supported": [
+      "query",
+      "form_post"
+    ],
+    "response_types_supported": [
+      "code",
+      "id_token"
+    ],
+    "scopes_supported": [
+      "openid",
+      "profile",
+      "email",
+      "phone"
+    ],
+    "subject_types_supported": [
+      "public"
+    ],
+    "token_endpoint_auth_methods_supported": [
+      "client_secret_post",
+      "client_secret_basic"
+    ]
+  },
+  "feishu": {
+    "authorize": "https://accounts.feishu.cn/open-apis/authen/v1/authorize",
+    "maxBytes": 65536,
+    "phone": "contact:user.phone:readonly",
+    "scopes": "contact:user.base:readonly contact:user.email:readonly contact:user.employee:readonly",
+    "success": 0,
+    "timeoutMs": 15000,
+    "token": "https://open.feishu.cn/open-apis/authen/v2/oauth/token",
+    "userinfo": "https://open.feishu.cn/open-apis/authen/v1/user_info"
+  },
+  "form": "<!DOCTYPE html>\n<html lang=\"en\">\n<head><meta charset=\"utf-8\"><title>Submitting login response…</title></head>\n<body>\n<form id=\"response\" method=\"post\" action=\"\">\n<input type=\"hidden\" name=\"id_token\" value=\"\">\n<input type=\"hidden\" name=\"state\" value=\"\">\n<input type=\"hidden\" name=\"error\" value=\"\">\n<input type=\"hidden\" name=\"error_description\" value=\"\">\n<noscript><button type=\"submit\">Continue</button></noscript>\n</form>\n<script nonce=\"\">document.getElementById(\"response\").submit();</script>\n</body>\n</html>\n",
+  "keyBits": 2048,
+  "kid": "feishu-oidc-key-1",
+  "maxStateBytes": 3800,
+  "maxTokenBytes": 16384,
+  "nonceBytes": 16,
+  "paths": {
+    "authorize": "/authorize",
+    "callback": "/feishu/callback",
+    "check": "/check",
+    "checkCallback": "/check/callback",
+    "discovery": "/.well-known/openid-configuration",
+    "health": "/healthz",
+    "jwks": "/jwks.json",
+    "ready": "/readyz",
+    "token": "/token",
+    "userinfo": "/userinfo"
+  },
+  "scope": {
+    "email": "email",
+    "openid": "openid",
+    "phone": "phone",
+    "profile": "profile"
+  },
+  "ttl": {
+    "access": 3600,
+    "code": 300,
+    "id": 3600,
+    "state": 600
+  }
+}

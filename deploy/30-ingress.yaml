@@ -1,0 +1,27 @@
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: feishu-oidc
+  namespace: feishu-oidc
+  annotations:
+    # cert-manager will provision the TLS secret named below.
+    cert-manager.io/cluster-issuer: letsencrypt-prod
+    traefik.ingress.kubernetes.io/router.entrypoints: websecure
+    traefik.ingress.kubernetes.io/router.tls: "true"
+spec:
+  ingressClassName: traefik
+  tls:
+    - hosts:
+        - oidc.example.com
+      secretName: feishu-oidc-tls
+  rules:
+    - host: oidc.example.com
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: feishu-oidc
+                port:
+                  number: 80

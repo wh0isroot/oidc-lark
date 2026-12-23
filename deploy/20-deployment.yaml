@@ -1,0 +1,94 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: feishu-oidc
+  namespace: feishu-oidc
+  labels:
+    app: feishu-oidc
+spec:
+  # Single replica is a hard constraint: the in-memory auth-code store
+  # cannot be shared across pods. See docs/deployment.md.
+  replicas: 1
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels:
+      app: feishu-oidc
+  template:
+    metadata:
+      labels:
+        app: feishu-oidc
+      annotations:
+        # apply.sh patches this with a sha256 of the config Secret so pods roll
+        # when the config or RSA key changes.
+        checksum/config: "bootstrap"
+    spec:
+      # apply.sh patches imagePullSecrets with $IMAGE_PULL_SECRET. A private package
+      # always requires authentication, so this is not optional — it is only
+      # absent here because the Secret's name is per-environment.
+      securityContext:
+        # Files from projected Secrets are owned root:fsGroup so the app user
+        # (65532) can read the RSA key mounted at defaultMode 0440.
+        fsGroup: 65532
+        fsGroupChangePolicy: OnRootMismatch
+      containers:
+        - name: app
+          image: __IMAGE__  # rendered from IMAGE_REPO by scripts/apply.sh
+          imagePullPolicy: IfNotPresent
+          args: ["-config", "/app/configs/config.yaml"]
+          ports:
+            - name: http
+              containerPort: 8080
+              protocol: TCP
+          resources:
+            requests:
+              cpu: 20m
+              memory: 32Mi
+            limits:
+              cpu: 500m
+              memory: 128Mi
+          livenessProbe:
+            httpGet:
+              path: /healthz
+              port: http
+            initialDelaySeconds: 5
+            periodSeconds: 30
+            timeoutSeconds: 3
+          readinessProbe:
+            httpGet:
+              path: /healthz
+              port: http
+            initialDelaySeconds: 1
+            periodSeconds: 5
+            timeoutSeconds: 2
+          volumeMounts:
+            - name: config
+              mountPath: /app/configs
+              readOnly: true
+            - name: rsa
+              mountPath: /app/data/keys
+              readOnly: true
+          securityContext:
+            runAsNonRoot: true
+            runAsUser: 65532
+            runAsGroup: 65532
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop: ["ALL"]
+            seccompProfile:
+              type: RuntimeDefault
+      volumes:
+        - name: config
+          secret:
+            secretName: feishu-oidc-config
+            items:
+              - key: config.yaml
+                path: config.yaml
+        - name: rsa
+          secret:
+            secretName: feishu-oidc-rsa
+            defaultMode: 0440
+            items:
+              - key: rsa.pem
+                path: rsa.pem

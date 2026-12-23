@@ -1,0 +1,18 @@
+services:
+  feishu-oidc:
+    build: .
+    image: feishu-oidc:dev
+    container_name: feishu-oidc
+    restart: unless-stopped
+    ports:
+      - "8080:8080"
+    volumes:
+      # Fill configs/config.yaml from configs/config.example.yaml before `docker compose up`.
+      - ./configs/config.yaml:/app/configs/config.yaml:ro
+      # Persisted RSA private key. First start writes to this dir.
+      - ./data/keys:/app/data/keys
+    healthcheck:
+      test: ["CMD", "/app/feishu-oidc", "-help"]
+      interval: 30s
+      timeout: 3s
+      retries: 3

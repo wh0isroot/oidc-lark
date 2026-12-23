@@ -1,0 +1,36 @@
+# Binaries (Makefile puts the built binary in /bin/)
+/bin/
+/dist/
+
+# Config with real secrets
+configs/config.yaml
+configs/*.local.yaml
+
+# Runtime state
+data/
+*.pem
+*.key
+
+# Go build cache
+*.test
+*.out
+
+# Editor
+.vscode/
+.idea/
+*.swp
+
+# OS
+.DS_Store
+.omo/
+
+# Cloudflare Worker local tooling, secrets and build output
+/worker/node_modules/
+/worker/.cf/
+/worker/.wrangler/
+/worker/.dev.vars*
+/worker/.env*
+/worker/dist/
+/worker/*.local.json
+/worker/.secrets/
+/worker/.cloudflare/
